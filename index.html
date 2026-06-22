@@ -205,6 +205,19 @@
   }
   .price-panel a.btn:hover{ color:var(--ok); border-color:var(--ok); }
 
+  .pax-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:11px 0; border-bottom:1px solid var(--line-soft);
+  }
+  .pax-row label{ font-size:12px; color:var(--text-dim); }
+  .pax-ctrl{ display:flex; align-items:center; gap:6px; }
+  .pax-ctrl button{
+    width:22px; height:22px; border:1px solid var(--line); background:transparent;
+    color:var(--text-dim); cursor:pointer; font-size:13px; font-family:inherit;
+  }
+  .pax-ctrl button:hover{ border-color:var(--text); color:var(--text); }
+  .pax-val{ font-size:15px; font-weight:600; min-width:20px; text-align:center; }
+
   .act-section{
     margin-top:32px; border:1px solid var(--line); background:var(--line-soft);
   }
@@ -280,17 +293,6 @@
 
     <div class="controls">
       <div class="control-group">
-        <label>인원수</label>
-        <div class="row">
-          <input type="number" id="paxInput" class="mono" value="4" min="1" max="20" oninput="recalc()">
-          <span class="unit">명</span>
-          <div class="stepper">
-            <button onclick="changePax(-1)">−</button>
-            <button onclick="changePax(1)">+</button>
-          </div>
-        </div>
-      </div>
-      <div class="control-group">
         <label>환율 CAD → KRW</label>
         <div class="row">
           <input type="number" id="fxInput" class="mono" value="1090" min="500" max="1500" step="1" oninput="recalc()">
@@ -298,7 +300,7 @@
         </div>
       </div>
     </div>
-    <p class="controls-note">인원수 및 환율 직접 수정 가능, 수정 시 아래 패키지 금액 자동 변경</p>
+    <p class="controls-note">환율 직접 수정 가능, 수정 시 아래 패키지 금액 자동 변경</p>
   </header>
 
   <div class="section">
@@ -489,6 +491,20 @@ const packages = [
 
 /* ---------------- RENDER ---------------- */
 let currentSort = 'perNight';
+const paxValues = {};
+
+function changePaxCard(idx, delta){
+  const cur = paxValues[idx] || 4;
+  const next = Math.max(1, Math.min(20, cur + delta));
+  paxValues[idx] = next;
+  const fx = parseFloat(document.getElementById('fxInput').value) || 1090;
+  const p = packages[idx];
+  const total = p.priceCAD * next * fx;
+  const valEl = document.getElementById('paxVal-'+idx);
+  const totalEl = document.getElementById('total-'+idx);
+  if(valEl) valEl.textContent = next;
+  if(totalEl) totalEl.textContent = '₩' + fmtKRW(total);
+}
 
 function fmtKRW(n){ return Math.round(n).toLocaleString('ko-KR'); }
 function fmtCAD(n){ return n.toLocaleString('en-CA',{minimumFractionDigits:2, maximumFractionDigits:2}); }
@@ -566,7 +582,6 @@ function renderActivityBlock(vendor, fx){
 
 function renderPackages(){
   const list = document.getElementById('pkgList');
-  const pax = parseInt(document.getElementById('paxInput').value) || 1;
   const fx = parseFloat(document.getElementById('fxInput').value) || 1090;
   document.getElementById('sortLabel').textContent = sortLabelText(currentSort);
 
@@ -579,9 +594,9 @@ function renderPackages(){
   list.innerHTML = sorted.map((p, sortedIdx)=>{
     const idx = packages.indexOf(p);
     const rank = sortedIdx + 1;
-    const totalCAD = p.priceCAD*pax;
-    const totalKRW = totalCAD*fx;
-    const perPersonKRW = p.priceCAD*fx;
+    const pax = paxValues[idx] || 4;
+    const totalKRW = p.priceCAD * pax * fx;
+    const perPersonKRW = p.priceCAD * fx;
     const perNightCAD = p.nights>0 ? p.priceCAD/p.nights : null;
     const isFullStay = p.days.startsWith('4박 5일') && !p.forceGoldNights;
     const nightsTag = isFullStay ? 'tag-nights-full' : 'tag-nights-other';
@@ -644,9 +659,17 @@ function renderPackages(){
               <div class="row"><span>1인 CAD</span><span class="val mono">$${fmtCAD(p.priceCAD)}</span></div>
               <div class="row"><span>1인 원화</span><span class="val mono">₩${fmtKRW(perPersonKRW)}</span></div>
               ${perNightCAD?`<div class="row"><span>1박당</span><span class="val mono">$${fmtCAD(perNightCAD)} · ₩${fmtKRW(perNightCAD*fx)}</span></div>`:''}
+              <div class="pax-row">
+                <label>인원수</label>
+                <div class="pax-ctrl">
+                  <button onclick="changePaxCard(${idx},-1)">−</button>
+                  <span class="pax-val mono" id="paxVal-${idx}">${pax}</span>
+                  <button onclick="changePaxCard(${idx},1)">+</button>
+                </div>
+              </div>
               <div class="total">
-                <span class="label">${pax}인 총액</span>
-                <span class="val mono">₩${fmtKRW(totalKRW)}</span>
+                <span class="label">총액</span>
+                <span class="val mono" id="total-${idx}">₩${fmtKRW(totalKRW)}</span>
               </div>
               <a class="btn" href="${p.url}" target="_blank" rel="noopener">상품 페이지 →</a>
             </div>
@@ -685,13 +708,6 @@ function recalc(){
   });
 }
 
-function changePax(delta){
-  const input = document.getElementById('paxInput');
-  let v = parseInt(input.value)||1;
-  v = Math.max(1, Math.min(20, v+delta));
-  input.value = v;
-  recalc();
-}
 
 document.getElementById('footerNote').innerHTML =
   `가격 산정 기준: 2026년 6월 시점 각 업체 웹사이트 및 첨부 자료. Northern Tales는 사이트 명시 GST 5% 반영한 세후가, 블루버드·오케이투어는 표시가에 GST 5% 반영 추정값. ` +
