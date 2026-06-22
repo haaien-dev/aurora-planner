@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오로라 패키지 골라보기</title>
+<style>
+  :root{
+    --bg:#FAFAF8;
+    --line:#E4E2DC;
+    --line-soft:#EEEDE8;
+    --text:#161616;
+    --text-dim:#86857F;
+    --text-faint:#B5B3AC;
+    --ok:#2E8B5F;
+    --ok-bg:#EAF3EC;
+    --warn:#B5482E;
+    --warn-bg:#F7ECE8;
+    --gold:#A67C1E;
+    --gold-bg:#F8F1E0;
+    --black:#161616;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;}
+  .mono{font-family:"SF Mono",ui-monospace,"Roboto Mono","Noto Sans KR",monospace; font-variant-numeric:tabular-nums; letter-spacing:.01em;}
+
+  .wrap{max-width:880px; margin:0 auto; padding:0 28px;}
+
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 28px; max-width:880px; margin:0 auto;
+    border-bottom:1px solid var(--line);
+  }
+  .brand{font-size:15px; font-weight:600; letter-spacing:-0.01em;}
+  .brand sup{font-size:9px; color:var(--text-faint); font-weight:600; margin-left:2px;}
+
+  header{ padding:64px 0 8px; }
+  .eyebrow{
+    display:flex; align-items:center; gap:10px;
+    font-size:12px; color:var(--text-dim); margin-bottom:22px; font-weight:500;
+  }
+  .eyebrow .dash{width:18px; height:1px; background:var(--text-faint);}
+  .eyebrow .mono{font-size:11.5px;}
+  h1{
+    font-size:clamp(36px,6vw,58px); margin:0 0 36px; line-height:1.08;
+    letter-spacing:-0.02em; font-weight:300;
+  }
+
+  .controls{
+    display:flex; gap:0; margin:0; border:1px solid var(--line);
+    border-radius:0;
+  }
+  .control-group{
+    flex:1; padding:18px 22px; border-right:1px solid var(--line);
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .control-group:last-child{border-right:none;}
+  .control-group label{
+    font-size:10.5px; color:var(--text-dim); letter-spacing:.08em; text-transform:uppercase; font-weight:600;
+  }
+  .control-group .row{display:flex; align-items:baseline; gap:8px;}
+  .control-group input{
+    background:transparent; border:none; color:var(--text);
+    font-size:26px; font-weight:300; width:110px; font-family:inherit; padding:0;
+  }
+  .control-group input.mono{font-weight:500;}
+  .control-group input:focus{outline:none;}
+  .control-group .unit{color:var(--text-faint); font-size:12px;}
+  .stepper{display:flex; gap:2px; margin-left:auto;}
+  .stepper button{
+    width:24px; height:24px; border:1px solid var(--line); background:transparent;
+    color:var(--text-dim); cursor:pointer; font-size:13px;
+  }
+  .stepper button:hover{border-color:var(--text); color:var(--text);}
+  .controls-note{
+    font-size:11.5px; color:var(--text-faint); margin-top:10px; line-height:1.6;
+  }
+
+  .section{ padding:56px 0 0; }
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .section-head h2{ font-size:13px; font-weight:600; margin:0; letter-spacing:.02em; }
+
+  .sort-dropdown{ position:relative; }
+  .sort-trigger{
+    font-size:12px; color:var(--text-faint); background:none; border:none; cursor:pointer;
+    font-family:inherit; display:flex; align-items:center; gap:6px; padding:2px 0;
+  }
+  .sort-trigger:hover{ color:var(--text-dim); }
+  .sort-trigger .arrow{ font-size:9px; transition:transform .2s; }
+  .sort-dropdown.open .sort-trigger .arrow{ transform:rotate(180deg); }
+  .sort-dropdown.open .sort-trigger{ color:var(--text); }
+
+  .sort-menu{
+    position:absolute; top:100%; right:0; margin-top:8px; z-index:10;
+    background:var(--bg); border:1px solid var(--line); min-width:160px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.06);
+    display:none;
+  }
+  .sort-dropdown.open .sort-menu{ display:block; }
+  .sort-option{
+    display:block; width:100%; text-align:left; padding:10px 14px; font-size:12px;
+    border:none; background:none; cursor:pointer; color:var(--text-dim); font-family:inherit;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .sort-option:last-child{border-bottom:none;}
+  .sort-option:hover{ background:var(--line-soft); color:var(--text); }
+  .sort-option.active{ color:var(--text); font-weight:600; }
+  .sort-option.active::before{ content:"✓ "; }
+
+  .tax-note{ font-size:11px; color:var(--text-faint); margin:8px 0 0; letter-spacing:.02em; }
+
+  .legend{ display:flex; gap:22px; flex-wrap:wrap; font-size:11.5px; color:var(--text-dim); margin:18px 0 0; }
+  .legend span{display:flex; align-items:center; gap:7px;}
+  .ldot{width:6px; height:6px; border-radius:50%; display:inline-block;}
+  .ldot.ok{background:var(--ok);}
+  .ldot.unsure{background:var(--text-faint);}
+  .ldot.no{background:var(--warn);}
+
+  .pkg-list{ border-top:1px solid var(--line); margin-top:24px; }
+  .pkg{ border-bottom:1px solid var(--line); }
+  .pkg-head{
+    display:grid; grid-template-columns:32px 1fr auto 28px;
+    align-items:center; gap:20px; padding:22px 0; cursor:pointer; user-select:none;
+  }
+  .pkg-num{ font-size:11px; color:var(--text-faint); font-weight:600; }
+  .pkg-main{min-width:0;}
+  .pkg-vendor{font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; font-weight:600; margin-bottom:4px;}
+  .pkg-title{font-size:17px; font-weight:500; letter-spacing:-0.005em; margin-bottom:8px;}
+  .pkg-badges{display:flex; gap:7px; flex-wrap:wrap;}
+  .pill{
+    font-size:10.5px; padding:3px 9px; border:1px solid var(--line); color:var(--text-dim); font-weight:500;
+  }
+  .pill.tag-kind{ background:var(--text); color:#fff; border-color:var(--text); font-weight:600; }
+  .pill.tag-best{border-color:var(--ok); color:var(--ok); background:var(--ok-bg); font-weight:600;}
+  .pill.tag-warn{border-color:var(--warn); color:var(--warn); background:var(--warn-bg); font-weight:600;}
+  .pill.tag-special{color:#fff; background:var(--text-faint); border-color:var(--text-faint); font-weight:600; border-style:dashed;}
+  .pill.tag-nights-full{border-color:var(--ok); color:var(--ok); background:var(--ok-bg); font-weight:600;}
+  .pill.tag-nights-other{border-color:var(--gold); color:var(--gold); background:var(--gold-bg); font-weight:600;}
+
+  .pkg-price{ text-align:right; flex:0 0 auto; }
+  .pkg-price .krw{font-size:19px; font-weight:500; letter-spacing:-0.01em;}
+  .pkg-price .cad{font-size:11px; color:var(--text-faint); margin-top:3px;}
+  .pkg-price .pernight{font-size:10.5px; color:var(--text-faint); margin-top:2px;}
+
+  .pkg-chevron{
+    width:26px; height:26px; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .25s; color:var(--text-dim); font-size:11px;
+  }
+  .pkg.open .pkg-chevron{ transform:rotate(180deg); border-color:var(--text); color:var(--text); }
+
+  .pkg-body{ max-height:0; overflow:hidden; transition:max-height .35s ease; }
+  .pkg-body-inner{ padding:0 0 36px; }
+
+  .block-h4{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim);
+    margin:0 0 14px; font-weight:600;
+  }
+
+  .incl-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; padding-top:18px; }
+  .incl-col ul{ list-style:none; margin:0; padding:0; font-size:12.5px; color:var(--text-dim); line-height:1.85; }
+  .incl-col li{padding-left:16px; position:relative;}
+  .incl-col.yes li::before{content:"+"; position:absolute; left:0; color:var(--ok); font-weight:700;}
+  .incl-col.no li::before{content:"–"; position:absolute; left:0; color:var(--text-faint); font-weight:700;}
+
+  .note-box{
+    margin-top:24px; padding:14px 16px; font-size:12px; line-height:1.65;
+    border-left:2px solid var(--text);
+    background:var(--line-soft);
+  }
+  .note-box.warn{ border-left-color:var(--warn); }
+  .note-box.warn b{color:var(--warn);}
+  .note-box.special{ border-left-color:var(--text); }
+  .note-box.info{ border-left-color:var(--text-faint); }
+
+  .itinerary{ list-style:none; margin:0; padding:0; }
+  .itinerary li{ position:relative; padding:0 0 12px 24px; font-size:13.5px; color:var(--text); line-height:1.6; }
+  .itinerary li::before{
+    content:""; position:absolute; left:0; top:7px; width:5px; height:1px; background:var(--text-faint);
+  }
+  .itinerary li b{font-weight:600;}
+
+  .detail-grid{ display:grid; grid-template-columns:1fr; gap:0; padding-top:8px; }
+  @media (min-width:680px){ .detail-grid{grid-template-columns:1.5fr 1fr; gap:36px;} }
+
+  .price-panel{ padding-top:8px; }
+  .price-panel .row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:12px; color:var(--text-dim); padding:11px 0; border-bottom:1px solid var(--line-soft);
+  }
+  .price-panel .row .val{color:var(--text); font-weight:500;}
+  .price-panel .total{ padding:18px 0 4px; }
+  .price-panel .total .label{font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; font-weight:600;}
+  .price-panel .total .val{font-size:32px; font-weight:300; display:block; margin-top:6px; letter-spacing:-0.01em;}
+  .price-panel a.btn{
+    display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding:11px 0;
+    color:var(--text); text-decoration:none; font-size:12.5px; font-weight:600;
+    border-bottom:1px solid var(--text);
+  }
+  .price-panel a.btn:hover{ color:var(--ok); border-color:var(--ok); }
+
+  .act-section{
+    margin-top:32px; border:1px solid var(--line); background:var(--line-soft);
+  }
+  .act-section-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px; border-bottom:1px solid var(--line);
+    background:var(--bg);
+  }
+  .act-section-head h4{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text);
+    margin:0; font-weight:700; border-left:2px solid var(--text); padding-left:10px;
+  }
+  .act-row{
+    display:flex; gap:0; overflow-x:auto; padding:12px;
+  }
+  .act-block{
+    flex:0 0 200px; padding:14px; border:1px solid var(--line); background:var(--bg);
+    display:flex; flex-direction:column; gap:8px; margin-right:10px;
+    transition:border-color .15s;
+  }
+  .act-block:last-child{margin-right:0;}
+  .act-block:hover{ border-color:var(--text-dim); }
+  .act-status{
+    display:flex; align-items:center; gap:6px; font-size:10px; font-weight:600;
+    letter-spacing:.02em;
+  }
+  .act-status .ldot{width:5px; height:5px;}
+  .act-status.ok{color:var(--ok);}
+  .act-status.unsure{color:var(--text-dim);}
+  .act-status.likely-no{color:var(--warn);}
+  .act-name{font-size:13px; font-weight:600; line-height:1.35;}
+  .act-meta{font-size:11px; color:var(--text-faint);}
+  .act-price{font-size:14px; font-weight:600; margin-top:2px;}
+  .act-desc{font-size:11px; color:var(--text-dim); line-height:1.55; flex:1;}
+  .act-link{
+    font-size:11px; font-weight:600; color:var(--text); text-decoration:none;
+    border-bottom:1px solid var(--text); align-self:flex-start; margin-top:2px;
+  }
+  .act-link:hover{ color:var(--ok); border-color:var(--ok); }
+
+  .review-section{ margin-top:24px; padding-top:18px; border-top:1px solid var(--line-soft); }
+  .review-section h4{ font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); margin:0 0 12px; font-weight:600; }
+  .review-item{ margin-bottom:8px; }
+  .review-link{
+    font-size:12.5px; font-weight:500; color:var(--text); text-decoration:none;
+    border-bottom:1px solid var(--line); display:inline;
+  }
+  .review-link:hover{ color:var(--ok); border-color:var(--ok); }
+  .review-note{ font-size:11px; color:var(--text-faint); margin-top:2px; }
+  .review-none{ font-size:12px; color:var(--text-faint); }
+
+  footer{
+    margin:64px 0 56px; padding:24px 0 0;
+    color:var(--text-faint); font-size:11.5px; line-height:1.75;
+    border-top:1px solid var(--line);
+  }
+  footer a{color:var(--text-dim); text-decoration:underline; text-decoration-color:var(--line);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">Whitehorse Aurora <sup>PLANNER</sup></div>
+</nav>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">
+      <span class="dash"></span>
+      <span class="mono">OCT 06 → OCT 10</span>
+    </div>
+    <h1>오로라 패키지<br>골라보기</h1>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>인원수</label>
+        <div class="row">
+          <input type="number" id="paxInput" class="mono" value="4" min="1" max="20" oninput="recalc()">
+          <span class="unit">명</span>
+          <div class="stepper">
+            <button onclick="changePax(-1)">−</button>
+            <button onclick="changePax(1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="control-group">
+        <label>환율 CAD → KRW</label>
+        <div class="row">
+          <input type="number" id="fxInput" class="mono" value="1090" min="500" max="1500" step="1" oninput="recalc()">
+          <span class="unit">원</span>
+        </div>
+      </div>
+    </div>
+    <p class="controls-note">인원수 및 환율 직접 수정 가능, 수정 시 아래 패키지 금액 자동 변경</p>
+  </header>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>AURORA PACKAGES</h2>
+      <div class="sort-dropdown" id="sortDropdown">
+        <button class="sort-trigger" onclick="toggleSortMenu()">
+          <span class="mono" id="sortLabel">1박 가격순</span>
+          <span class="arrow">▾</span>
+        </button>
+        <div class="sort-menu">
+          <button class="sort-option" data-sort="perNight" onclick="setSort('perNight')">1박 가격순</button>
+          <button class="sort-option" data-sort="totalAsc" onclick="setSort('totalAsc')">가격 낮은순</button>
+          <button class="sort-option" data-sort="totalDesc" onclick="setSort('totalDesc')">가격 높은순</button>
+        </div>
+      </div>
+    </div>
+    <p class="tax-note">모든 가격 세금 포함 기준</p>
+    <div class="pkg-list" id="pkgList"></div>
+  </div>
+
+  <footer id="footerNote"></footer>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const vendorActivities = {
+  "Northern Tales": [
+    { name:"Husky Rush Experience", duration:"3~4시간", priceLabel:"$225~263", priceCAD:262.50, status:"ok",
+      desc:"허스키 켄넬 방문, 사이드바이사이드 도그슬레딩, 오후 투어는 캠프파이어 포함",
+      url:"https://www.northerntales.ca/tour/new-husky-rush-experience" },
+    { name:"Wildlife Preserve Tour", duration:"3~4시간", priceLabel:"$120", priceCAD:126.00, status:"ok",
+      desc:"가이드 동반 야생동물 보호구역 투어, 사슴·무스·산양·들소 관찰",
+      url:"https://www.northerntales.ca/tour/yukon-wildlife-preserve-tour-only" },
+    { name:"Wildlife + Hot Springs", duration:"5~6시간", priceLabel:"$240", priceCAD:252.00, status:"ok",
+      desc:"야생동물 투어 후 Eclipse 온천 약 2시간 휴식, 최소 2인, 만 19세 이상",
+      url:"https://www.northerntales.ca/tour/wildlife-life-preserve-hot-springs" }
+  ],
+  "블루버드": [
+    { name:"야생동물 투어", duration:"정보 제한적", priceLabel:"C$185", priceCAD:194.25, status:"unsure",
+      desc:"겨울 액티비티와 무관해 가능성 비교적 높음, 10월 가용 여부 명시 없음",
+      url:"https://www.bluebirdcanada.com/good/info_main.html?b_uid_s=70&m_uid_s=217&s_uid_s=&g_uid=587&d_uid=364296" },
+    { name:"개썰매", duration:"4시간", priceLabel:"C$375", priceCAD:393.75, status:"likely-no",
+      desc:"동종 겨울 액티비티 타 업체 기준 12월 운영, 10월 가능성 낮음",
+      url:"https://www.bluebirdcanada.com/good/info_main.html?b_uid_s=70&m_uid_s=217&s_uid_s=&g_uid=587&d_uid=364296" },
+    { name:"스노모빌", duration:"Half/Full Day", priceLabel:"C$295~415", priceCAD:309.75, status:"likely-no",
+      desc:"겨울 액티비티, 동종 투어 12월 운영 확인, 10월 가능성 낮음",
+      url:"https://www.bluebirdcanada.com/good/info_main.html?b_uid_s=70&m_uid_s=217&s_uid_s=&g_uid=587&d_uid=364296" },
+    { name:"스노우슈잉", duration:"정보 제한적", priceLabel:"C$165", priceCAD:173.25, status:"unsure",
+      desc:"설경 트레킹, 불가 단정보다 일정 재확인 필요로 분류",
+      url:"https://www.bluebirdcanada.com/good/info_main.html?b_uid_s=70&m_uid_s=217&s_uid_s=&g_uid=587&d_uid=364296" }
+  ],
+  "오케이투어": [
+    { name:"야생동물 투어", duration:"1.5~2시간", priceLabel:"$95+GST", priceCAD:99.75, status:"unsure",
+      desc:"여름에만 진행 메모 존재, 가을 운영 여부 불확실",
+      url:"https://www.oktour.ca/wp/index.php?l=kr&p=Search&pluId=64" },
+    { name:"개썰매 탑승", duration:"3~4시간", priceLabel:"$300+GST", priceCAD:315.00, status:"likely-no",
+      desc:"동종 겨울 액티비티 12월 운영 확인, 10월 가능성 낮음",
+      url:"https://www.oktour.ca/wp/index.php?l=kr&p=Search&pluId=64" },
+    { name:"스노모빌", duration:"3~4시간", priceLabel:"$260+GST", priceCAD:273.00, status:"likely-no",
+      desc:"겨울 액티비티, 12월 운영 확인, 10월 가능성 낮음",
+      url:"https://www.oktour.ca/wp/index.php?l=kr&p=Search&pluId=64" },
+    { name:"Husky Rush Superlative", duration:"4~5시간", priceLabel:"$209+GST", priceCAD:219.45, status:"unsure",
+      desc:"동일 운영사 여부 불확실, 가용성 확인 필요",
+      url:"https://www.oktour.ca/wp/index.php?l=kr&p=Search&pluId=64" }
+  ]
+};
+
+const packages = [
+  {
+    vendor: "Northern Tales", title: "Basic Aurora Borealis Package",
+    kind: "기본 상품",
+    nights: 4, days: "4박 5일", priceCAD: 1102.50, roomNote: "4인 1실", capacity: "정원 1~30명",
+    itinerary: [
+      "<b>1일차</b> 공항 픽업, 시내 호텔 체크인, 정보 미팅, 밤 10시 오로라 관람 출발, 새벽 2:30 복귀",
+      "<b>2일차</b> 오전 10시 시내 투어(Klondike 증기선·기차역 등), 오후 자유/선택투어, 밤 오로라 관람",
+      "<b>3~4일차</b> 자유시간 및 선택투어, 매일 밤 오로라 관람",
+      "<b>마지막날</b> 공항 셔틀 이동, 귀국"
+    ],
+    incl: ["시내 3.5성급 호텔 4박", "공항↔호텔 전 일정 전용 밴 이동", "영어 가이드 동행", "오로라 관람 4회 (핫드링크·스낵)", "정보 미팅"],
+    excl: ["식사 전체", "팁", "여행자 보험", "겨울 의류 렌탈(별도 $185)"],
+    note: { type:"special", text:"1박당 가격, 블루버드·오케이투어와 가장 비슷한 수준, 식사·옵션투어 모두 제외된 기본형 패키지" },
+    url: "https://www.northerntales.ca/tour/basic-aurora-borealis-packages", special: false,
+    reviews: [{ label:"TripAdvisor 후기 보기 (Northern Tales 전체 상품 공통 후기)", note:null, url:"https://www.tripadvisor.ca/Attraction_Review-g155047-d1840182-Reviews-Aurora_Borealis_Northern_Lights_Tours_Yukon-Whitehorse_Yukon.html" }]
+  },
+  {
+    vendor: "Northern Tales", title: "Aurora Borealis and Boréale Lodge",
+    kind: "산장 롯지",
+    nights: 4, days: "4박 5일", priceCAD: 1359.75, roomNote: "4인(Quad Occupancy)", capacity: "정원 2~12명",
+    itinerary: [
+      "<b>1일차</b> 공항 픽업, 시내 호텔, 밤 오로라 관람 (가이드 동행)",
+      "<b>2일차</b> 오전 시내 투어 후 Boréale Lodge로 이동(약 45분), 핫터브·라운지 이용, 저녁 식사 후 셀프 오로라 관람",
+      "<b>3일차</b> Lodge 자유시간, 눈신발 산책(~2km), 발코니 휴식, 밤 셀프 오로라 관람",
+      "<b>4일차</b> 오전 시내 복귀, 선택투어 가능, 밤 마지막 가이드 동행 오로라 관람",
+      "<b>5일차</b> 공항 이동, 귀국"
+    ],
+    incl: ["시내 호텔 2박 + Lodge 2박", "조식 2·석식 2·점심 1", "오로라 관람 4회(가이드 2+셀프 2)", "핫터브, 눈신발 무료", "시내 투어(90분)"],
+    excl: ["가이드 팁", "여행자 보험", "겨울 의류 렌탈(별도 $199)", "4일차 선택투어"],
+    note: { type:"special", text:"식사 5회 포함, 1박당 가격 다소 높지만 실질 비용은 비슷하거나 유리" },
+    url: "https://www.northerntales.ca/tour/aurora-borealis-boreale-lodge", special: false,
+    reviews: [{ label:"TripAdvisor 후기 보기 (Northern Tales 전체 상품 공통 후기)", note:null, url:"https://www.tripadvisor.ca/Attraction_Review-g155047-d1840182-Reviews-Aurora_Borealis_Northern_Lights_Tours_Yukon-Whitehorse_Yukon.html" }]
+  },
+  {
+    vendor: "Northern Tales", title: "Aurora Borealis Cozy Wilderness Cabin",
+    kind: "오지 캐빈",
+    nights: 4, days: "4박 5일", priceCAD: 1412.25, roomNote: "4인(Quad Occupancy)", capacity: "정원 2~12명",
+    itinerary: [
+      "<b>1일차</b> 공항 픽업, 시내 호텔, 밤 오로라 관람",
+      "<b>2일차</b> 오전 마트 경유 후 Lake Laberge 오지 캐빈 이동, 장작 난로 캐빈 입주, 눈신발 트레일, 밤 셀프 오로라 관람 및 사우나",
+      "<b>3일차</b> 캐빈 자유시간, 호수/능선 트레킹, 사우나, 밤 셀프 오로라 관람",
+      "<b>4일차</b> 오후 시내 복귀, 밤 마지막 가이드 동행 오로라 관람",
+      "<b>5일차</b> 공항 이동, 귀국"
+    ],
+    incl: ["시내 호텔 2박 + 오지 프라이빗 캐빈 2박", "오로라 관람 4회(가이드 2+셀프 2)", "장작 사우나(선착순)", "캐빈 내 취사도구 일체"],
+    excl: ["캐빈 체류 중 식사(직접 장보기/취사)", "가이드 팁", "여행자 보험", "눈신발 렌탈 $20/일"],
+    note: { type:"special", text:"네 패키지 중 가장 자연 친화적, 직접 취사 필요해 손이 많이 가는 편" },
+    url: "https://www.northerntales.ca/tour/aurora-borealis-cozy-cabin", special: false,
+    reviews: [{ label:"TripAdvisor 후기 보기 (Northern Tales 전체 상품 공통 후기)", note:null, url:"https://www.tripadvisor.ca/Attraction_Review-g155047-d1840182-Reviews-Aurora_Borealis_Northern_Lights_Tours_Yukon-Whitehorse_Yukon.html" }]
+  },
+  {
+    vendor: "Northern Tales", title: "1 Night Aurora Borealis Viewing Tour",
+    kind: "하루",
+    nights: 0, days: "0박 1일", priceCAD: 173.25, roomNote: "숙박 미포함 (관람만)", capacity: "정원 1~75명",
+    itinerary: [
+      "밤 10시 호텔 픽업, 약 25분 이동, 도심 외곽 전용 관람지(불빛 차단)",
+      "관람지에서 핫드링크·스낵 제공, 캠프파이어 마시멜로",
+      "가이드의 사진 촬영 지원(다운로드 제공) 또는 카메라 세팅 도움",
+      "새벽 2:30경 호텔 복귀"
+    ],
+    incl: ["전 일정 밴 이동(영어 가이드)", "핫드링크·스낵·캠프파이어", "가이드 사진 촬영 지원"],
+    excl: ["숙박", "식사", "팁"],
+    note: { type:"special", text:"숙박 없는 단발성 관람 옵션. 블루버드·오케이투어 등 3박 4일 상품과 조합해 4박 5일로 채우는 용도로도 활용 가능. 타 패키지의 1박당 가격 비교 기준점으로도 참고." },
+    url: "https://www.northerntales.ca/tour/1-night-aurora-viewing", special: false,
+    reviews: [{ label:"TripAdvisor 후기 보기 (Northern Tales 전체 상품 공통 후기)", note:null, url:"https://www.tripadvisor.ca/Attraction_Review-g155047-d1840182-Reviews-Aurora_Borealis_Northern_Lights_Tours_Yukon-Whitehorse_Yukon.html" }]
+  },
+  {
+    vendor: "Northern Tales", title: "Northern Lights and Huskies — Fall only!",
+    kind: "허스키와 함께 🐕",
+    forceGoldNights: true,
+    nights: 4, days: "4박 5일 (10/13~11/15 한정)", priceCAD: 1600.20, roomNote: "2인 기준 (최소 2인, 욕실 공유)", capacity: "정원 2~8명",
+    itinerary: [
+      "<b>1일차</b> 공항 픽업, 시내 호텔, 밤 오로라 관람",
+      "<b>2일차</b> 시내 투어 후 Husky Lodge로 이동(~35분), 강아지들과 첫 만남, 저녁식사 후 카메라 강의 및 셀프 오로라 관람",
+      "<b>3일차</b> 허스키와 ATV 투어(약 30~45분), 은퇴한 개들과 강가 산책, 오후 Wildlife Preserve 가이드 투어",
+      "<b>4일차</b> 작별 인사 후 시내 복귀, 밤 마지막 가이드 동행 오로라 관람",
+      "<b>5일차</b> 공항 이동, 귀국"
+    ],
+    incl: ["시내 호텔 2박 + Husky Lodge 2박", "조식 2·석식 2·점심 1", "ATV+허스키 투어", "Wildlife Preserve 투어 포함", "오로라 관람 4회(가이드 2+셀프 2)"],
+    excl: ["가이드 팁", "여행자 보험", "겨울 의류 렌탈(별도 $199)", "알코올"],
+    note: { type:"special", text:"강아지와 함께하는 롯지, ATV 투어, 야생동물 투어까지 묶인 신상품으로 내용 가장 알찬 편. 다만 운영 시작일이 <b>10월 13일</b>로 일정(10/6~10/10)보다 며칠 늦어 일정 충족 어려움, 출발일은 토/월/화/목 한정, 마음에 든다면 업체에 일정 조율 가능 여부 직접 문의 추천" },
+    url: "https://www.northerntales.ca/tour/northern-lights-and-huskies---fall-only", special: true,
+    reviews: [{ label:"TripAdvisor 후기 보기 (Northern Tales 전체 상품 공통 후기)", note:null, url:"https://www.tripadvisor.ca/Attraction_Review-g155047-d1840182-Reviews-Aurora_Borealis_Northern_Lights_Tours_Yukon-Whitehorse_Yukon.html" }]
+  },
+  {
+    vendor: "블루버드", title: "화이트홀스 뷰잉투어 3박4일 (호텔팩)",
+    kind: "기본 상품",
+    nights: 3, days: "3박 4일", priceCAD: 892.50, roomNote: "4인 1실", capacity: "정원 정보 없음",
+    itinerary: [
+      "<b>1일차</b> 공항 도착, 가이드 미팅, 호텔 체크인, 오로라 센터 이동, 밤 오로라 관람",
+      "<b>2~3일차</b> 자유시간 또는 선택투어, 매일 밤 오로라 관람",
+      "<b>4일차</b> 공항 샌딩, 해산"
+    ],
+    incl: ["오로라 뷰잉 3회", "호텔 3박(Best Western Gold Rush Inn 또는 동급)", "공항↔호텔, 호텔↔뷰잉포인트 왕복 이동"],
+    excl: ["왕복 항공권", "전 일정 식사", "가이드/기사/식당/호텔 팁", "선택관광", "방한복(별도 1박당 $100~125)", "여행자보험"],
+    note: { type:"info", text:"사이트 표시 총 결제금액은 \"세금 불포함\" 기준으로 명시, 위 가격은 GST 5% 반영 추정값, 1박당 가격은 Northern Tales Basic Package, 오케이투어와 유사한 수준" },
+    url: "https://www.bluebirdcanada.com/good/info_main.html?b_uid_s=70&m_uid_s=217&s_uid_s=&g_uid=587&d_uid=364296", special: false,
+    reviews: [
+      { label:"네이버 블로그 후기 #1: 화이트호스 3박 4일: 1~3일차 오로라 및 오두막 후기", note:"선택관광·시내투어·밴쿠버 등 관련 글도 시리즈로 확인 가능", url:"https://blog.naver.com/zinmari99/224034918405" },
+      { label:"네이버 블로그 후기 #2: 캐나다 화이트홀스 오로라 투어 블루버드 여행사_2박3일", note:null, url:"https://blog.naver.com/bbzoo/224217930041" }
+    ]
+  },
+  {
+    vendor: "오케이투어", title: "화이트호스 오로라 3박4일 (호텔 포함)",
+    kind: "기본 상품",
+    nights: 3, days: "3박 4일", priceCAD: 861.00, roomNote: "4인 1실", capacity: "정원 정보 없음",
+    itinerary: [
+      "<b>1일차</b> 화이트호스 공항 도착, 호텔 휴식, 선택관광 등록 및 방한복 신청, 밤 오로라 관람지 이동",
+      "<b>2~3일차</b> 오전 10시부터 선택투어 가능, 매일 밤 오로라 관람",
+      "<b>4일차</b> 화이트호스 공항 이동, 해산"
+    ],
+    incl: ["오로라 관측 3회", "영어 가이드", "호텔(Best Western Gold Inn 또는 동급)", "공항 픽업 및 샌딩"],
+    excl: ["밀플랜 또는 자유식", "식당/호텔 팁", "옵션 투어", "여행자 보험", "방한복 렌트 $175+GST"],
+    note: { type:"warn", text:"예약 페이지 캘린더 기준 2026년 1월 출발일만 확인, 10월 출발일은 사이트에서 미확인, 카카오톡·전화 등으로 10/6 전후 출발 가능 여부 사전 문의 권장, 1박당 가격은 블루버드, Northern Tales Basic Package와 유사한 수준" },
+    url: "https://www.oktour.ca/wp/index.php?l=kr&p=Search&pluId=64", special: false,
+    reviews: []
+  }
+];
+
+/* ---------------- RENDER ---------------- */
+let currentSort = 'perNight';
+
+function fmtKRW(n){ return Math.round(n).toLocaleString('ko-KR'); }
+function fmtCAD(n){ return n.toLocaleString('en-CA',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function statusLabel(s){
+  if(s==='ok') return '10월 가능';
+  if(s==='unsure') return '일정 재확인 필요';
+  return '가능성 낮음';
+}
+
+function setSort(mode){
+  currentSort = mode;
+  closeSortMenu();
+  recalc();
+}
+
+function sortLabelText(mode){
+  if(mode==='perNight') return '1박 가격순';
+  if(mode==='totalAsc') return '가격 낮은순';
+  return '가격 높은순';
+}
+
+function toggleSortMenu(){
+  document.getElementById('sortDropdown').classList.toggle('open');
+}
+
+function closeSortMenu(){
+  document.getElementById('sortDropdown').classList.remove('open');
+}
+
+document.addEventListener('click', function(e){
+  const dropdown = document.getElementById('sortDropdown');
+  if(dropdown && !dropdown.contains(e.target)){
+    closeSortMenu();
+  }
+});
+
+function sortPackages(list){
+  const arr = list.slice();
+  if(currentSort === 'perNight'){
+    arr.sort((a,b)=>{
+      const an = a.nights>0 ? a.priceCAD/a.nights : a.priceCAD;
+      const bn = b.nights>0 ? b.priceCAD/b.nights : b.priceCAD;
+      return an - bn;
+    });
+  } else if(currentSort === 'totalAsc'){
+    arr.sort((a,b)=>a.priceCAD - b.priceCAD);
+  } else if(currentSort === 'totalDesc'){
+    arr.sort((a,b)=>b.priceCAD - a.priceCAD);
+  }
+  return arr;
+}
+
+function renderActivityBlock(vendor, fx){
+  const list = vendorActivities[vendor];
+  if(!list || list.length===0) return '';
+  const blocks = list.map(a=>{
+    const krw = a.priceCAD*fx;
+    return `
+    <div class="act-block">
+      <div class="act-status ${a.status}"><span class="ldot ${a.status==='ok'?'ok':(a.status==='unsure'?'unsure':'no')}"></span>${statusLabel(a.status)}</div>
+      <div class="act-name">${a.name}</div>
+      <div class="act-meta">${a.duration}</div>
+      <div class="act-price mono">${a.priceLabel}</div>
+      <div class="act-meta mono">약 ₩${fmtKRW(krw)}</div>
+      <div class="act-desc">${a.desc}</div>
+      <a class="act-link" href="${a.url}" target="_blank" rel="noopener">상품 페이지 →</a>
+    </div>`;
+  }).join('');
+  return `
+    <div class="act-section">
+      <div class="act-section-head"><h4>${vendor} · 함께 즐길 수 있는 액티비티</h4></div>
+      <div class="act-row">${blocks}</div>
+    </div>`;
+}
+
+function renderPackages(){
+  const list = document.getElementById('pkgList');
+  const pax = parseInt(document.getElementById('paxInput').value) || 1;
+  const fx = parseFloat(document.getElementById('fxInput').value) || 1090;
+  document.getElementById('sortLabel').textContent = sortLabelText(currentSort);
+
+  document.querySelectorAll('.sort-option').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.sort === currentSort);
+  });
+
+  const sorted = sortPackages(packages);
+
+  list.innerHTML = sorted.map((p, sortedIdx)=>{
+    const idx = packages.indexOf(p);
+    const rank = sortedIdx + 1;
+    const totalCAD = p.priceCAD*pax;
+    const totalKRW = totalCAD*fx;
+    const perPersonKRW = p.priceCAD*fx;
+    const perNightCAD = p.nights>0 ? p.priceCAD/p.nights : null;
+    const isFullStay = p.days.startsWith('4박 5일') && !p.forceGoldNights;
+    const nightsTag = isFullStay ? 'tag-nights-full' : 'tag-nights-other';
+
+    const itinHtml = p.itinerary.map(s=>`<li>${s}</li>`).join('');
+    const inclHtml = p.incl.map(s=>`<li>${s}</li>`).join('');
+    const exclHtml = p.excl.map(s=>`<li>${s}</li>`).join('');
+    const noteHtml = p.note ? `<div class="note-box ${p.note.type}">${p.note.text}</div>` : '';
+    const activitiesHtml = renderActivityBlock(p.vendor, fx);
+
+    let reviewHtml = '';
+    if(p.reviews && p.reviews.length > 0){
+      const links = p.reviews.map(r=>`
+        <div class="review-item">
+          <a class="review-link" href="${r.url}" target="_blank" rel="noopener">↗ ${r.label}</a>
+          ${r.note ? `<div class="review-note">${r.note}</div>` : ''}
+        </div>`).join('');
+      reviewHtml = `<div class="review-section"><h4>참고 후기</h4>${links}</div>`;
+    } else if(p.reviews && p.reviews.length === 0){
+      reviewHtml = `<div class="review-section"><h4>참고 후기</h4><div class="review-none">후기 미확인</div></div>`;
+    }
+
+    return `
+    <div class="pkg" id="pkg-${idx}">
+      <div class="pkg-head" onclick="toggle(${idx})">
+        <div class="pkg-num mono">${String(rank).padStart(2,'0')}</div>
+        <div class="pkg-main">
+          <div class="pkg-vendor">${p.vendor}</div>
+          <div class="pkg-title">${p.title}</div>
+          <div class="pkg-badges">
+            <span class="pill tag-kind">${p.kind}</span>
+            <span class="pill ${nightsTag}">${p.days}</span>
+            <span class="pill">${p.roomNote}</span>
+            <span class="pill">${p.capacity}</span>
+            ${p.special?'<span class="pill tag-special">일정 미충족, 참고용</span>':''}
+            ${(!p.special && p.note && p.note.type==='warn')?'<span class="pill tag-warn">일정 재확인 필요</span>':''}
+          </div>
+        </div>
+        <div class="pkg-price">
+          <div class="krw mono">₩${fmtKRW(perPersonKRW)}</div>
+          <div class="cad mono">CAD $${fmtCAD(p.priceCAD)}</div>
+          ${perNightCAD?`<div class="pernight mono">1박당 CAD $${fmtCAD(perNightCAD)}</div>`:''}
+        </div>
+        <div class="pkg-chevron">▾</div>
+      </div>
+      <div class="pkg-body" id="body-${idx}">
+        <div class="pkg-body-inner">
+          <div class="detail-grid">
+            <div class="detail-text">
+              ${noteHtml}
+              <div class="incl-grid" style="margin-top:${p.note?'18px':'0'};">
+                <div class="incl-col yes"><h4 class="block-h4">포함</h4><ul>${inclHtml}</ul></div>
+                <div class="incl-col no"><h4 class="block-h4">불포함</h4><ul>${exclHtml}</ul></div>
+              </div>
+              <h4 class="block-h4" style="margin-top:28px;">일정</h4>
+              <ul class="itinerary">${itinHtml}</ul>
+              ${reviewHtml}
+            </div>
+            <div class="price-panel">
+              <div class="row"><span>1인 CAD</span><span class="val mono">$${fmtCAD(p.priceCAD)}</span></div>
+              <div class="row"><span>1인 원화</span><span class="val mono">₩${fmtKRW(perPersonKRW)}</span></div>
+              ${perNightCAD?`<div class="row"><span>1박당</span><span class="val mono">$${fmtCAD(perNightCAD)} · ₩${fmtKRW(perNightCAD*fx)}</span></div>`:''}
+              <div class="total">
+                <span class="label">${pax}인 총액</span>
+                <span class="val mono">₩${fmtKRW(totalKRW)}</span>
+              </div>
+              <a class="btn" href="${p.url}" target="_blank" rel="noopener">상품 페이지 →</a>
+            </div>
+          </div>
+          ${activitiesHtml}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggle(idx){
+  const pkg = document.getElementById('pkg-'+idx);
+  const body = document.getElementById('body-'+idx);
+  const isOpen = pkg.classList.contains('open');
+  if(isOpen){
+    pkg.classList.remove('open');
+    body.style.maxHeight = '0px';
+  }else{
+    pkg.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+function recalc(){
+  const openIdx = [];
+  document.querySelectorAll('.pkg.open').forEach(el=>{ openIdx.push(el.id.replace('pkg-','')); });
+  renderPackages();
+  openIdx.forEach(idx=>{
+    const pkg = document.getElementById('pkg-'+idx);
+    const body = document.getElementById('body-'+idx);
+    if(pkg && body){
+      pkg.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  });
+}
+
+function changePax(delta){
+  const input = document.getElementById('paxInput');
+  let v = parseInt(input.value)||1;
+  v = Math.max(1, Math.min(20, v+delta));
+  input.value = v;
+  recalc();
+}
+
+document.getElementById('footerNote').innerHTML =
+  `가격 산정 기준: 2026년 6월 시점 각 업체 웹사이트 및 첨부 자료. Northern Tales는 사이트 명시 GST 5% 반영한 세후가, 블루버드·오케이투어는 표시가에 GST 5% 반영 추정값. ` +
+  `"Northern Lights and Huskies"는 운영 시작일(10/13)이 일정 이후라 참고용으로만 포함. ` +
+  `Northern Tales 이용 후기: <a href="https://www.tripadvisor.ca/Attraction_Review-g155047-d1840182-Reviews-Aurora_Borealis_Northern_Lights_Tours_Yukon-Whitehorse_Yukon.html" target="_blank" rel="noopener">트립어드바이저</a>`;
+
+recalc();
+</script>
+</body>
+</html>
